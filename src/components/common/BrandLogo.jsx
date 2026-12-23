@@ -3,11 +3,11 @@ import logoImg from '../../assets/cyber-razor-logo.jpg';
 export default function BrandLogo({ compact = false, showSubtitle = false, className = '' }) {
   return (
     <div className={`flex items-center gap-3 select-none ${className}`}>
-      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#3988FF]/25 bg-[#08090F] shadow-sm shadow-[#5538DB]/20">
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden">
         <img
           src={logoImg}
           alt="Cyber Razor 2.0 Logo"
-          className="h-9 w-9 object-contain mix-blend-lighten"
+          className="h-10 w-10 object-contain mix-blend-lighten"
         />
       </div>
       {!compact && (

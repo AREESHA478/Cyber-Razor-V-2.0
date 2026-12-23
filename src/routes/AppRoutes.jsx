@@ -1,7 +1,13 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import PublicLayout from '../layouts/PublicLayout';
 import DashboardLayout from '../layouts/DashboardLayout';
-import LandingPage from '../pages/public/LandingPage';
+import HomePage from '../pages/public/HomePage';
+import FeaturesPage from '../pages/public/FeaturesPage';
+import AIAgentsPublicPage from '../pages/public/AIAgentsPublicPage';
+import DigitalForensicsPublicPage from '../pages/public/DigitalForensicsPublicPage';
+import AboutPage from '../pages/public/AboutPage';
+import ContactPage from '../pages/public/ContactPage';
 import LoginPage from '../pages/auth/LoginPage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
 import LiveMonitoringPage from '../pages/modules/LiveMonitoringPage';
@@ -29,9 +35,19 @@ function ProtectedRoute({ children }) {
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      {/* Separate Public Pages */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/ai-agents" element={<AIAgentsPublicPage />} />
+        <Route path="/digital-forensics" element={<DigitalForensicsPublicPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+      </Route>
+
       <Route path="/login" element={<LoginPage />} />
 
+      {/* Authenticated SOC Platform */}
       <Route
         path="/app"
         element={
