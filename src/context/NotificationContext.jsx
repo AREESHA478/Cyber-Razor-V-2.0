@@ -1,10 +1,23 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import { initialNotifications } from '../data/mockData';
+import {
+  DEMO_STORAGE_KEYS,
+  loadFromStorage,
+  saveToStorage,
+  removeFromStorage,
+} from '../utils/storage';
 
 const NotificationContext = createContext(null);
 
 export function NotificationProvider({ children }) {
-  const [notifications, setNotifications] = useState(initialNotifications);
+  const [notifications, setNotifications] = useState(() => {
+    const saved = loadFromStorage(DEMO_STORAGE_KEYS.NOTIFICATIONS, initialNotifications);
+    return Array.isArray(saved) ? saved : initialNotifications;
+  });
+
+  useEffect(() => {
+    saveToStorage(DEMO_STORAGE_KEYS.NOTIFICATIONS, notifications);
+  }, [notifications]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -21,13 +34,18 @@ export function NotificationProvider({ children }) {
   const addNotification = (notification) => {
     setNotifications((prev) => [
       {
-        id: `NOTIF-${Date.now()}`,
+        id: `NOTIF-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         timestamp: new Date().toISOString(),
         read: false,
         ...notification,
       },
       ...prev,
     ]);
+  };
+
+  const resetNotifications = () => {
+    removeFromStorage(DEMO_STORAGE_KEYS.NOTIFICATIONS);
+    setNotifications(initialNotifications);
   };
 
   return (
@@ -38,6 +56,7 @@ export function NotificationProvider({ children }) {
         markAsRead,
         markAllAsRead,
         addNotification,
+        resetNotifications,
       }}
     >
       {children}

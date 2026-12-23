@@ -15,9 +15,9 @@ export default function DashboardLayout() {
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
         <Navbar onOpenMobileMenu={() => setMobileOpen(true)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-7">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-7">
           <Outlet />
         </main>
       </div>

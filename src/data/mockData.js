@@ -37,9 +37,9 @@ export const dashboardStats = [
   },
   {
     id: 'investigations-progress',
-    label: 'Investigations in Progress',
+    label: 'Ongoing Investigations',
     value: '7',
-    delta: '3 AI Agents',
+    delta: '+2',
     trend: 'neutral',
     subtitle: 'Planner → Analyst → Reporter',
     accent: 'blue',
@@ -56,13 +56,13 @@ export const dashboardStats = [
 ];
 
 export const eventsOverTimeData = [
-  { time: '00:00', events: 4200, threats: 12 },
-  { time: '04:00', events: 3850, threats: 9 },
-  { time: '08:00', events: 7900, threats: 24 },
-  { time: '12:00', events: 11400, threats: 41 },
-  { time: '16:00', events: 13200, threats: 56 },
-  { time: '20:00', events: 9600, threats: 29 },
-  { time: '23:59', events: 6400, threats: 18 },
+  { time: '00:00', auth: 1400, process: 1900, network: 900 },
+  { time: '04:00', auth: 1200, process: 1750, network: 850 },
+  { time: '08:00', auth: 2600, process: 3400, network: 1900 },
+  { time: '12:00', auth: 3800, process: 4900, network: 2700 },
+  { time: '16:00', auth: 4300, process: 5600, network: 3300 },
+  { time: '20:00', auth: 3100, process: 4100, network: 2400 },
+  { time: '23:59', auth: 2100, process: 2800, network: 1500 },
 ];
 
 export const severityDistributionData = [
@@ -73,20 +73,18 @@ export const severityDistributionData = [
 ];
 
 export const threatCategoryData = [
-  { category: 'Credential Access', count: 84 },
-  { category: 'Privilege Escalation', count: 62 },
-  { category: 'Execution / PowerShell', count: 95 },
-  { category: 'Persistence', count: 48 },
-  { category: 'Lateral Movement', count: 31 },
-  { category: 'Defense Evasion', count: 22 },
+  { category: 'Malware', count: 78 },
+  { category: 'Phishing', count: 64 },
+  { category: 'Suspicious Login', count: 95 },
+  { category: 'Network Anomaly', count: 52 },
+  { category: 'Unauthorized Access', count: 53 },
 ];
 
 export const incidentStatusData = [
-  { status: 'Open', count: 6 },
-  { status: 'Investigating', count: 7 },
-  { status: 'Pending Approval', count: 4 },
-  { status: 'Contained', count: 5 },
-  { status: 'Closed', count: 89 },
+  { name: 'Open', value: 6, color: '#3988FF' },
+  { name: 'Investigating', value: 7, color: '#5538DB' },
+  { name: 'Resolved', value: 89, color: '#21C995' },
+  { name: 'Pending', value: 4, color: '#F5B942' },
 ];
 
 export const securityEvents = [
@@ -104,6 +102,7 @@ export const securityEvents = [
     user: 'CORP-LAB\\j.doe',
     mlScore: 0.96,
     mitre: 'T1059.001',
+    status: 'Investigating',
   },
   {
     id: 'EVT-90480',
@@ -119,6 +118,7 @@ export const securityEvents = [
     user: 'CORP-LAB\\svc_backup',
     mlScore: 0.89,
     mitre: 'T1110.003',
+    status: 'Pending',
   },
   {
     id: 'EVT-90479',
@@ -134,6 +134,7 @@ export const securityEvents = [
     user: 'NT AUTHORITY\\SYSTEM',
     mlScore: 0.98,
     mitre: 'T1003.001',
+    status: 'Investigating',
   },
   {
     id: 'EVT-90478',
@@ -149,6 +150,7 @@ export const securityEvents = [
     user: 'CORP-LAB\\m.ali',
     mlScore: 0.84,
     mitre: 'T1053.005',
+    status: 'Open',
   },
   {
     id: 'EVT-90477',
@@ -164,6 +166,7 @@ export const securityEvents = [
     user: 'CORP-LAB\\admin_temp',
     mlScore: 0.72,
     mitre: 'T1021.002',
+    status: 'Resolved',
   },
   {
     id: 'EVT-90476',
@@ -179,6 +182,7 @@ export const securityEvents = [
     user: 'CORP-LAB\\j.doe',
     mlScore: 0.68,
     mitre: 'T1105',
+    status: 'Investigating',
   },
   {
     id: 'EVT-90475',
@@ -194,6 +198,7 @@ export const securityEvents = [
     user: 'CORP-LAB\\netops',
     mlScore: 0.21,
     mitre: 'T1098',
+    status: 'Resolved',
   },
   {
     id: 'EVT-90474',
@@ -209,6 +214,7 @@ export const securityEvents = [
     user: 'CORP-LAB\\s.khan',
     mlScore: 0.91,
     mitre: 'T1562.001',
+    status: 'Open',
   },
 ];
 

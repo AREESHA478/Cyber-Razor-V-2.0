@@ -7,37 +7,17 @@ import {
   Lock,
   Mail,
   ShieldCheck,
-  UserCog,
-  SearchCheck,
-  ShieldAlert,
   ArrowLeft,
-  CheckCircle2,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROLES } from '../../utils/formatters';
 import BrandLogo from '../../components/common/BrandLogo';
-import Modal from '../../components/common/Modal';
+import RoleSelector from '../../components/auth/RoleSelector';
+import ForgotPasswordModal from '../../components/auth/ForgotPasswordModal';
 
-const ROLE_CARDS = [
-  {
-    role: ROLES.ADMIN,
-    icon: UserCog,
-    desc: 'Full SOC oversight, user & role management, approvals & system settings.',
-    email: 'hiba.shoaib@cyberrazor.local',
-  },
-  {
-    role: ROLES.ANALYST,
-    icon: SearchCheck,
-    desc: 'Live monitoring, ML threat analysis, AI forensic agents & evidence review.',
-    email: 'areesha.asif@cyberrazor.local',
-  },
-  {
-    role: ROLES.RESPONDER,
-    icon: ShieldAlert,
-    desc: 'View assigned incidents, investigation findings, reports & approve actions.',
-    email: 'fiza.sagheer@cyberrazor.local',
-  },
-];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -48,41 +28,62 @@ export default function LoginPage() {
   const [password, setPassword] = useState('CyberRazor@2026');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [errors, setErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
-  const [resetEmail, setResetEmail] = useState('');
-  const [resetSent, setResetSent] = useState(false);
 
   const handleRoleSelect = (card) => {
     setSelectedRole(card.role);
     setEmail(card.email);
+    setErrors((prev) => ({ ...prev, email: '' }));
+  };
+
+  const validateForm = () => {
+    const nextErrors = {};
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
+      nextErrors.email = 'Email address is required.';
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
+      nextErrors.email = 'Please enter a valid email address (e.g., analyst@cyberrazor.local).';
+    }
+
+    if (!password) {
+      nextErrors.password = 'Password is required.';
+    } else if (password.length < 6) {
+      nextErrors.password = 'Password must be at least 6 characters.';
+    }
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    login(selectedRole, email);
-    navigate('/app/dashboard');
-  };
+    if (!validateForm()) return;
 
-  const handleForgotSubmit = (e) => {
-    e.preventDefault();
-    setResetSent(true);
+    setIsLoading(true);
     setTimeout(() => {
-      setResetSent(false);
-      setForgotOpen(false);
-      setResetEmail('');
-    }, 1800);
+      login(selectedRole, email.trim());
+      setIsLoading(false);
+      navigate('/app/dashboard');
+    }, 500);
   };
 
   return (
     <div className="min-h-screen bg-[#08090F] text-white soc-grid-bg flex flex-col justify-center px-4 py-10">
-      <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-6 flex items-center justify-between">
+      {/* Subtle Background Lighting */}
+      <div className="pointer-events-none fixed -top-24 left-1/4 h-80 w-80 rounded-full bg-[#5538DB]/15 blur-[120px]" />
+      <div className="pointer-events-none fixed bottom-0 right-1/4 h-80 w-80 rounded-full bg-[#3988FF]/12 blur-[120px]" />
+
+      <div className="relative z-10 mx-auto w-full max-w-5xl">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-xs font-medium text-[#9298AC] hover:text-white transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Public Landing
+            Back to Home
           </Link>
           <span className="rounded-full border border-[#3988FF]/30 bg-[#111522] px-3 py-1 text-[11px] font-medium text-[#3988FF]">
             Frontend Demo Mode • No Backend Auth Connected
@@ -99,41 +100,11 @@ export default function LoginPage() {
           <div className="border-b border-white/8 bg-[#0D101B] p-6 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
             <BrandLogo showSubtitle />
             <h2 className="mt-6 text-lg font-bold text-white">Select Demo Role</h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#9298AC]">
+            <p className="mt-1 mb-5 text-xs leading-relaxed text-[#9298AC]">
               Choose a role to preview role-aware navigation and permissions across the Cyber Razor
               2.0 SOC platform.
             </p>
-
-            <div className="mt-5 space-y-3">
-              {ROLE_CARDS.map((card) => {
-                const active = selectedRole === card.role;
-                return (
-                  <button
-                    key={card.role}
-                    type="button"
-                    onClick={() => handleRoleSelect(card)}
-                    className={`w-full rounded-xl border p-3.5 text-left transition-all ${
-                      active
-                        ? 'border-[#3988FF] bg-[#191F30] shadow-md shadow-[#3988FF]/10'
-                        : 'border-white/8 bg-[#111522] hover:border-white/20'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <card.icon
-                          className={`h-4 w-4 ${active ? 'text-[#3988FF]' : 'text-[#9298AC]'}`}
-                        />
-                        <span className="text-sm font-semibold text-white">{card.role}</span>
-                      </div>
-                      {active && (
-                        <span className="h-2 w-2 rounded-full bg-[#21C995]" />
-                      )}
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#9298AC]">{card.desc}</p>
-                  </button>
-                );
-              })}
-            </div>
+            <RoleSelector selectedRole={selectedRole} onSelect={handleRoleSelect} />
           </div>
 
           {/* Right: Login Form */}
@@ -143,41 +114,62 @@ export default function LoginPage() {
                 <ShieldCheck className="h-4 w-4" />
                 <span>Authorized SOC Access Portal</span>
               </div>
-              <h1 className="mt-2 text-2xl font-bold text-white">Sign in to Cyber Razor 2.0</h1>
+              <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">Welcome Back</h1>
               <p className="mt-1 text-sm text-[#9298AC]">
-                Active demo profile: <span className="text-white font-medium">{selectedRole}</span>
+                Sign in to Cyber Razor 2.0 as{' '}
+                <span className="font-semibold text-[#3988FF]">{selectedRole}</span>
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form noValidate onSubmit={handleSubmit} className="space-y-4">
+              {/* Email Input */}
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#9298AC]">
+                <label htmlFor="login-email" className="mb-1.5 block text-xs font-medium text-[#9298AC]">
                   Email Address
                 </label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9298AC]" />
                   <input
+                    id="login-email"
                     type="email"
-                    required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                    }}
                     placeholder="analyst@cyberrazor.local"
-                    className="w-full rounded-lg border border-white/10 bg-[#191F30] py-2.5 pl-10 pr-4 text-sm text-white placeholder-[#9298AC]/60 focus:border-[#3988FF] focus:outline-none"
+                    className={`w-full rounded-lg border bg-[#191F30] py-2.5 pl-10 pr-4 text-sm text-white placeholder-[#9298AC]/60 focus:outline-none ${
+                      errors.email ? 'border-[#F05268]' : 'border-white/10 focus:border-[#3988FF]'
+                    }`}
                   />
                 </div>
+                {errors.email && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F05268]">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    {errors.email}
+                  </p>
+                )}
               </div>
 
+              {/* Password Input */}
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#9298AC]">Password</label>
+                <label htmlFor="login-password" className="mb-1.5 block text-xs font-medium text-[#9298AC]">
+                  Password
+                </label>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9298AC]" />
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
-                    required
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
+                    }}
                     placeholder="••••••••••••"
-                    className="w-full rounded-lg border border-white/10 bg-[#191F30] py-2.5 pl-10 pr-10 text-sm text-white placeholder-[#9298AC]/60 focus:border-[#3988FF] focus:outline-none"
+                    className={`w-full rounded-lg border bg-[#191F30] py-2.5 pl-10 pr-10 text-sm text-white placeholder-[#9298AC]/60 focus:outline-none ${
+                      errors.password ? 'border-[#F05268]' : 'border-white/10 focus:border-[#3988FF]'
+                    }`}
                   />
                   <button
                     type="button"
@@ -188,8 +180,15 @@ export default function LoginPage() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {errors.password && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F05268]">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    {errors.password}
+                  </p>
+                )}
               </div>
 
+              {/* Remember Me & Forgot Password */}
               <div className="flex items-center justify-between pt-1">
                 <label className="flex items-center gap-2 text-xs text-[#9298AC] cursor-pointer">
                   <input
@@ -198,7 +197,7 @@ export default function LoginPage() {
                     onChange={(e) => setRememberMe(e.target.checked)}
                     className="h-4 w-4 rounded border-white/20 bg-[#191F30] accent-[#5538DB]"
                   />
-                  Remember demo session
+                  Remember me
                 </label>
                 <button
                   type="button"
@@ -209,11 +208,20 @@ export default function LoginPage() {
                 </button>
               </div>
 
+              {/* Sign In Button */}
               <button
                 type="submit"
-                className="mt-2 w-full rounded-xl bg-gradient-to-r from-[#5538DB] to-[#3988FF] py-3 text-sm font-semibold text-white shadow-lg shadow-[#5538DB]/25 transition-opacity hover:opacity-95"
+                disabled={isLoading}
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5538DB] to-[#3988FF] py-3 text-sm font-semibold text-white shadow-lg shadow-[#5538DB]/25 transition-opacity hover:opacity-95 disabled:opacity-70"
               >
-                Enter SOC Platform as {selectedRole}
+                {isLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Signing in...
+                  </>
+                ) : (
+                  `Sign In as ${selectedRole}`
+                )}
               </button>
             </form>
 
@@ -225,57 +233,7 @@ export default function LoginPage() {
         </motion.div>
       </div>
 
-      {/* Forgot Password Modal */}
-      <Modal
-        isOpen={forgotOpen}
-        onClose={() => setForgotOpen(false)}
-        title="Reset Account Password"
-        subtitle="Demo password recovery interface (no email server connected)"
-        maxWidth="max-w-md"
-      >
-        {resetSent ? (
-          <div className="flex flex-col items-center py-4 text-center">
-            <CheckCircle2 className="h-10 w-10 text-[#21C995]" />
-            <p className="mt-3 text-sm font-medium text-white">
-              Demo recovery instructions simulated.
-            </p>
-            <p className="mt-1 text-xs text-[#9298AC]">
-              In production, FastAPI SMTP service dispatches a signed reset link.
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleForgotSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#9298AC]">
-                Registered SOC Email
-              </label>
-              <input
-                type="email"
-                required
-                value={resetEmail}
-                onChange={(e) => setResetEmail(e.target.value)}
-                placeholder="name@cyberrazor.local"
-                className="w-full rounded-lg border border-white/10 bg-[#191F30] px-3.5 py-2.5 text-sm text-white focus:border-[#3988FF] focus:outline-none"
-              />
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setForgotOpen(false)}
-                className="rounded-lg border border-white/10 px-4 py-2 text-xs font-medium text-[#9298AC] hover:text-white"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-[#5538DB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6649EC]"
-              >
-                Send Reset Link
-              </button>
-            </div>
-          </form>
-        )}
-      </Modal>
+      <ForgotPasswordModal isOpen={forgotOpen} onClose={() => setForgotOpen(false)} />
     </div>
   );
 }

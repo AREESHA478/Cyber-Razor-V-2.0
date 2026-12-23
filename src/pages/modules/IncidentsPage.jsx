@@ -1,30 +1,35 @@
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
 import FilterBar from '../../components/common/FilterBar';
 import DataTable from '../../components/common/DataTable';
 import { SeverityBadge, StatusBadge } from '../../components/common/StatusBadge';
-import { incidentsList } from '../../data/mockData';
+import { useSocData } from '../../context/SocDataContext';
 import { formatDateTime } from '../../utils/formatters';
 
 export default function IncidentsPage() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const { incidents } = useSocData();
+
+  const [search, setSearch] = useState(searchParams.get('q') || '');
   const [severityFilter, setSeverityFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
 
   const filtered = useMemo(() => {
-    return incidentsList.filter((inc) => {
+    const q = search.toLowerCase();
+    return incidents.filter((inc) => {
       const matchSearch =
-        !search ||
-        inc.id.toLowerCase().includes(search.toLowerCase()) ||
-        inc.title.toLowerCase().includes(search.toLowerCase()) ||
-        inc.assignedAnalyst.toLowerCase().includes(search.toLowerCase());
+        !q ||
+        inc.id.toLowerCase().includes(q) ||
+        inc.title.toLowerCase().includes(q) ||
+        inc.assignedAnalyst.toLowerCase().includes(q) ||
+        inc.caseId.toLowerCase().includes(q);
       const matchSev = severityFilter === 'All' || inc.severity === severityFilter;
       const matchStatus = statusFilter === 'All' || inc.status === statusFilter;
       return matchSearch && matchSev && matchStatus;
     });
-  }, [search, severityFilter, statusFilter]);
+  }, [incidents, search, severityFilter, statusFilter]);
 
   const columns = [
     {
@@ -55,7 +60,9 @@ export default function IncidentsPage() {
       key: 'detectedAt',
       label: 'Detected At',
       sortable: true,
-      render: (r) => <span className="font-mono text-xs text-[#9298AC]">{formatDateTime(r.detectedAt)}</span>,
+      render: (r) => (
+        <span className="font-mono text-xs text-[#9298AC]">{formatDateTime(r.detectedAt)}</span>
+      ),
     },
   ];
 
@@ -69,7 +76,7 @@ export default function IncidentsPage() {
       <FilterBar
         searchValue={search}
         onSearchChange={setSearch}
-        searchPlaceholder="Search Incident ID, title, or analyst..."
+        searchPlaceholder="Search Incident ID, title, case ID, or analyst..."
         filters={[
           {
             label: 'Severity',
@@ -81,7 +88,7 @@ export default function IncidentsPage() {
             label: 'Status',
             value: statusFilter,
             onChange: setStatusFilter,
-            options: ['Open', 'Investigating', 'Pending Approval', 'Closed'],
+            options: ['Open', 'Investigating', 'Pending Approval', 'Contained', 'Closed'],
           },
         ]}
       />

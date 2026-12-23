@@ -18,8 +18,8 @@ export default function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-[#08090F] text-white soc-grid-bg">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-white/8 bg-[#08090F]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-white/8 bg-[#08090F]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1360px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-10">
           <Link to="/">
             <BrandLogo showSubtitle />
           </Link>
@@ -106,23 +106,74 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-white/8 bg-[#08090F] py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-[#9298AC] sm:flex-row sm:px-6 lg:px-8">
-          <BrandLogo />
-          <p>
-            Cyber Razor 2.0 • Final Year Project • Jinnah University for Women (SE 24 A &amp; B)
-          </p>
-          <div className="flex items-center gap-4">
-            <Link to="/login" className="hover:text-white transition-colors">
-              SOC Portal
-            </Link>
-            <Link to="/features" className="hover:text-white transition-colors">
-              Capabilities
-            </Link>
-            <Link to="/contact" className="hover:text-white transition-colors">
-              Contact
-            </Link>
+      {/* Improved Footer */}
+      <footer className="border-t border-white/8 bg-[#08090F] py-12">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
+          <div className="grid gap-8 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <BrandLogo showSubtitle />
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#9298AC]">
+                Cyber Razor 2.0 is an AI-powered cybersecurity monitoring, ML threat detection,
+                and agentic digital forensics investigation platform developed at Jinnah University
+                for Women.
+              </p>
+            </div>
+
+            <div className="md:col-span-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
+                Platform
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm text-[#9298AC]">
+                <li>
+                  <Link to="/features" className="hover:text-white transition-colors">
+                    Features
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/ai-agents" className="hover:text-white transition-colors">
+                    AI Agents
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/digital-forensics" className="hover:text-white transition-colors">
+                    Digital Forensics
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/login" className="hover:text-white transition-colors">
+                    SOC Portal
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="md:col-span-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
+                Project &amp; Contact
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm text-[#9298AC]">
+                <li>
+                  <Link to="/about" className="hover:text-white transition-colors">
+                    About the Team
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="hover:text-white transition-colors">
+                    Contact Us
+                  </Link>
+                </li>
+                <li className="text-xs text-[#9298AC]/80 pt-1">
+                  Department of Computer Science &amp; Software Engineering • Batch SE 24 A &amp; B
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/8 pt-6 text-xs text-[#9298AC] sm:flex-row">
+            <p>© 2026 Cyber Razor 2.0 • Jinnah University for Women. All rights reserved.</p>
+            <p className="font-mono text-[11px] text-[#3988FF]">
+              React.js • FastAPI • PostgreSQL • LangGraph
+            </p>
           </div>
         </div>
       </footer>

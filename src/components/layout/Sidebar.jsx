@@ -23,38 +23,103 @@ import { ROLES } from '../../utils/formatters';
 
 const NAV_GROUPS = [
   {
-    title: 'SOC Overview',
+    title: 'MAIN',
     items: [
-      { label: 'Dashboard', to: '/app/dashboard', icon: LayoutDashboard },
-      { label: 'Live Monitoring', to: '/app/monitoring', icon: Activity },
-      { label: 'AI Threat Detection', to: '/app/threat-detection', icon: BrainCircuit },
+      {
+        label: 'Dashboard',
+        to: '/app/dashboard',
+        icon: LayoutDashboard,
+        roles: [ROLES.ADMIN, ROLES.ANALYST, ROLES.RESPONDER],
+      },
+      {
+        label: 'Live Monitoring',
+        to: '/app/monitoring',
+        icon: Activity,
+        roles: [ROLES.ADMIN, ROLES.ANALYST],
+      },
+      {
+        label: 'Threat Detection',
+        to: '/app/threat-detection',
+        icon: BrainCircuit,
+        roles: [ROLES.ADMIN, ROLES.ANALYST],
+      },
+      {
+        label: 'Alerts & Incidents',
+        to: '/app/incidents',
+        icon: ShieldAlert,
+        roles: [ROLES.ADMIN, ROLES.ANALYST, ROLES.RESPONDER],
+      },
+      {
+        label: 'Attack Reconstruction',
+        to: '/app/attack-reconstruction',
+        icon: GitBranch,
+        roles: [ROLES.ADMIN, ROLES.ANALYST],
+      },
     ],
   },
   {
-    title: 'Incidents & Forensics',
+    title: 'INVESTIGATION',
     items: [
-      { label: 'Alerts & Incidents', to: '/app/incidents', icon: ShieldAlert },
-      { label: 'Attack Reconstruction', to: '/app/attack-reconstruction', icon: GitBranch },
-      { label: 'Digital Forensics', to: '/app/forensics', icon: Microscope },
-      { label: 'AI Agent Workspace', to: '/app/ai-agents', icon: Bot },
-      { label: 'Evidence Vault', to: '/app/evidence', icon: HardDrive },
+      {
+        label: 'Digital Forensics',
+        to: '/app/forensics',
+        icon: Microscope,
+        roles: [ROLES.ADMIN, ROLES.ANALYST],
+      },
+      {
+        label: 'AI Agent Workspace',
+        to: '/app/ai-agents',
+        icon: Bot,
+        roles: [ROLES.ADMIN, ROLES.ANALYST],
+      },
+      {
+        label: 'Evidence Management',
+        to: '/app/evidence',
+        icon: HardDrive,
+        roles: [ROLES.ADMIN, ROLES.ANALYST],
+      },
+      {
+        label: 'Forensic Reports',
+        to: '/app/reports',
+        icon: FileText,
+        roles: [ROLES.ADMIN, ROLES.ANALYST, ROLES.RESPONDER],
+      },
     ],
   },
   {
-    title: 'Governance & Admin',
+    title: 'MANAGEMENT',
     items: [
-      { label: 'Forensic Reports', to: '/app/reports', icon: FileText },
-      { label: 'Approval Queue', to: '/app/approvals', icon: CheckSquare },
-      { label: 'Notifications', to: '/app/notifications', icon: Bell },
-      { label: 'User Management', to: '/app/users', icon: Users, adminOnly: true },
-      { label: 'Settings', to: '/app/settings', icon: Settings },
+      {
+        label: 'Approvals',
+        to: '/app/approvals',
+        icon: CheckSquare,
+        roles: [ROLES.ADMIN, ROLES.RESPONDER],
+      },
+      {
+        label: 'Notifications',
+        to: '/app/notifications',
+        icon: Bell,
+        roles: [ROLES.ADMIN, ROLES.ANALYST, ROLES.RESPONDER],
+      },
+      {
+        label: 'User Management',
+        to: '/app/users',
+        icon: Users,
+        roles: [ROLES.ADMIN],
+      },
+      {
+        label: 'Settings',
+        to: '/app/settings',
+        icon: Settings,
+        roles: [ROLES.ADMIN, ROLES.ANALYST, ROLES.RESPONDER],
+      },
     ],
   },
 ];
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const { user } = useAuth();
-  const isAdmin = user?.role === ROLES.ADMIN;
+  const currentRole = user?.role || ROLES.ADMIN;
 
   const renderContent = (isMobile = false) => (
     <div className="flex h-full flex-col bg-[#111522] border-r border-white/8">
@@ -85,7 +150,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {NAV_GROUPS.map((group) => {
-          const visibleItems = group.items.filter((item) => !item.adminOnly || isAdmin);
+          const visibleItems = group.items.filter((item) => item.roles.includes(currentRole));
           if (visibleItems.length === 0) return null;
 
           return (
@@ -150,7 +215,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
             onClick={() => setMobileOpen(false)}
             className="fixed inset-0 bg-black/70 backdrop-blur-sm"
           />
-          <div className="relative z-10 w-68 max-w-[85vw]">{renderContent(true)}</div>
+          <div className="relative z-10 h-full w-64 max-w-[85vw]">{renderContent(true)}</div>
         </div>
       )}
     </>

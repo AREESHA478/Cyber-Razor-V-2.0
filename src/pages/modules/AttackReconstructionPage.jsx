@@ -33,11 +33,10 @@ export default function AttackReconstructionPage() {
           return (
             <div
               key={stage.step}
-              className={`relative rounded-xl border p-4 ${
-                isHypothesis
-                  ? 'border-[#F5B942]/35 bg-[#F5B942]/5'
-                  : 'border-white/10 bg-[#191F30]'
-              }`}
+              className={`relative rounded-xl border p-4 ${isHypothesis
+                ? 'border-[#F5B942]/35 bg-[#F5B942]/5'
+                : 'border-white/10 bg-[#191F30]'
+                }`}
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs font-bold text-[#3988FF]">

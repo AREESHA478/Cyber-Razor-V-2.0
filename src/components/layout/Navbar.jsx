@@ -28,7 +28,9 @@ export default function Navbar({ onOpenMobileMenu }) {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-    navigate(`/app/monitoring?q=${encodeURIComponent(searchQuery.trim())}`);
+    const target =
+      user?.role === ROLES.RESPONDER ? '/app/incidents' : '/app/monitoring';
+    navigate(`${target}?q=${encodeURIComponent(searchQuery.trim())}`);
     setSearchQuery('');
   };
 
@@ -91,7 +93,7 @@ export default function Navbar({ onOpenMobileMenu }) {
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-xl border border-white/10 bg-[#111522] p-3 shadow-2xl shadow-black/70">
+            <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-white/10 bg-[#111522] p-3 shadow-2xl shadow-black/70">
               <div className="flex items-center justify-between border-b border-white/8 pb-2">
                 <span className="text-xs font-semibold text-white">Recent Notifications</span>
                 <button

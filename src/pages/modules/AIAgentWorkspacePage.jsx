@@ -1,52 +1,124 @@
-import { useState } from 'react';
-import { Bot, ArrowRight, Terminal, CheckCircle2, RefreshCw, Cpu, ShieldAlert } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import {
+  Bot,
+  ArrowRight,
+  Terminal,
+  CheckCircle2,
+  RefreshCw,
+  Cpu,
+  ShieldAlert,
+  RotateCcw,
+  FileText,
+} from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { agentWorkspaceData } from '../../data/mockData';
+import { useSocData } from '../../context/SocDataContext';
+import { useNotifications } from '../../context/NotificationContext';
 
 export default function AIAgentWorkspacePage() {
-  const [workspace, setWorkspace] = useState(agentWorkspaceData);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { addNotification } = useNotifications();
+  const { cases, reports, agentWorkspace, setAgentWorkspace, submitReportForApproval } =
+    useSocData();
+
+  const [selectedCaseId, setSelectedCaseId] = useState(
+    searchParams.get('caseId') || agentWorkspace.caseId
+  );
   const [simulating, setSimulating] = useState(false);
+
+  useEffect(() => {
+    const paramCase = searchParams.get('caseId');
+    if (paramCase && cases.some((c) => c.caseId === paramCase)) {
+      setSelectedCaseId(paramCase);
+    }
+  }, [searchParams, cases]);
+
+  const linkedReport = reports.find((r) => r.caseId === selectedCaseId) || reports[0];
 
   const handleSimulateCycle = () => {
     setSimulating(true);
     setTimeout(() => {
-      setWorkspace((prev) => ({
+      setAgentWorkspace((prev) => ({
         ...prev,
         agents: prev.agents.map((ag) =>
           ag.id === 'reporter'
-            ? { ...ag, progress: 100, status: 'Completed', currentTask: 'Draft PDF report finalized for human sign-off.' }
+            ? {
+              ...ag,
+              progress: 100,
+              status: 'Completed',
+              currentTask: 'Draft PDF report finalized for human sign-off (Demo Simulation).',
+            }
             : { ...ag, progress: 100, status: 'Completed' }
         ),
         activityLog: [
           {
             time: new Date().toLocaleTimeString('en-US', { hour12: false }),
             agent: 'Reporter Agent',
-            message: 'Simulated demo cycle complete: Draft report RPT-2026-019 ready for human approval.',
+            message: `Simulated demo cycle complete for ${selectedCaseId}: Draft report ready for human approval.`,
           },
           ...prev.activityLog,
         ],
       }));
+      addNotification({
+        type: 'agent',
+        title: `AI Agent Simulation Complete (${selectedCaseId})`,
+        message: 'Planner, Forensic Analyst, and Reporter agents completed simulated tasks.',
+      });
       setSimulating(false);
-    }, 900);
+    }, 800);
+  };
+
+  const handleResetDemo = () => {
+    setAgentWorkspace(agentWorkspaceData);
+  };
+
+  const handleSubmitReport = () => {
+    if (!linkedReport) return;
+    submitReportForApproval(linkedReport.id, 'Reporter Agent (Demo Simulation)');
+    navigate('/app/reports');
   };
 
   return (
     <div>
       <PageHeader
         title="AI Agent Workspace"
-        subtitle={`Three-agent forensic orchestration for ${workspace.caseId} • ${workspace.llmEngine}`}
+        subtitle={`Three-agent forensic orchestration for ${selectedCaseId} • ${agentWorkspace.llmEngine}`}
         badge="Simulated Demo Status • Not Live LLM"
         actions={
-          <button
-            type="button"
-            onClick={handleSimulateCycle}
-            disabled={simulating}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#5538DB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6649EC] disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${simulating ? 'animate-spin' : ''}`} />
-            {simulating ? 'Simulating Workflow...' : 'Simulate Next Agent Step'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedCaseId}
+              onChange={(e) => setSelectedCaseId(e.target.value)}
+              aria-label="Select forensic case"
+              className="rounded-lg border border-white/12 bg-[#111522] px-3 py-2 text-xs text-white focus:border-[#3988FF] focus:outline-none"
+            >
+              {cases.map((c) => (
+                <option key={c.caseId} value={c.caseId}>
+                  {c.caseId} — {c.targetHost}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleResetDemo}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#111522] px-3 py-2 text-xs font-medium text-[#9298AC] hover:text-white"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={handleSimulateCycle}
+              disabled={simulating}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#5538DB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6649EC] disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${simulating ? 'animate-spin' : ''}`} />
+              {simulating ? 'Simulating Workflow...' : 'Simulate Next Agent Step'}
+            </button>
+          </div>
         }
       />
 
@@ -55,9 +127,10 @@ export default function AIAgentWorkspacePage() {
         <div className="flex items-center gap-2.5">
           <Cpu className="h-4 w-4 shrink-0 text-[#3988FF]" />
           <span className="text-white/90">
-            <strong>Orchestrator:</strong> {workspace.orchestrator} •{' '}
+            <strong>Orchestrator:</strong> {agentWorkspace.orchestrator} •{' '}
             <span className="text-[#9298AC]">
-              All forensic tool calls use allow-listed wrappers; evidence text is treated as untrusted data.
+              All forensic tool calls use allow-listed wrappers; no live AI or forensic binaries are
+              executed in this frontend demo.
             </span>
           </span>
         </div>
@@ -66,7 +139,7 @@ export default function AIAgentWorkspacePage() {
 
       {/* Three-Agent Pipeline Flow */}
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        {workspace.agents.map((agent, idx) => (
+        {agentWorkspace.agents.map((agent, idx) => (
           <div
             key={agent.id}
             className="relative flex flex-col justify-between rounded-xl border border-white/10 bg-[#191F30] p-5"
@@ -90,7 +163,7 @@ export default function AIAgentWorkspacePage() {
               {/* Progress Bar */}
               <div className="mt-4">
                 <div className="mb-1 flex justify-between text-[11px]">
-                  <span className="text-[#9298AC]">Stage Progress</span>
+                  <span className="text-[#9298AC]">Stage Progress (Simulated)</span>
                   <span className="font-mono font-semibold text-white">{agent.progress}%</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[#08090F]">
@@ -119,7 +192,7 @@ export default function AIAgentWorkspacePage() {
               {agent.toolsExecuted && (
                 <div className="mt-4 space-y-2 border-t border-white/8 pt-3">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9298AC]">
-                    Allow-Listed Tools Executed
+                    Simulated Tool Wrappers
                   </p>
                   {agent.toolsExecuted.map((tool) => (
                     <div key={tool.tool} className="rounded-lg bg-[#111522] p-2.5 text-[11px]">
@@ -146,6 +219,16 @@ export default function AIAgentWorkspacePage() {
                       <StatusBadge status={sec.status === 'Ready' ? 'Confirmed' : 'Pending'} />
                     </div>
                   ))}
+                  {linkedReport && (
+                    <button
+                      type="button"
+                      onClick={handleSubmitReport}
+                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#3988FF]/40 bg-[#3988FF]/10 py-2 text-xs font-semibold text-[#3988FF] hover:bg-[#3988FF]/20"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      Open &amp; Submit Draft Report ({linkedReport.id})
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -165,7 +248,7 @@ export default function AIAgentWorkspacePage() {
             Agent-to-Agent Execution &amp; Audit History
           </h3>
           <div className="space-y-2.5">
-            {workspace.activityLog.map((log, i) => (
+            {agentWorkspace.activityLog.map((log, i) => (
               <div
                 key={i}
                 className="flex flex-col gap-1 rounded-lg border border-white/6 bg-[#111522] px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"

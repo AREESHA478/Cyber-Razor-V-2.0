@@ -1,17 +1,19 @@
-import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bot, GitBranch, ShieldAlert, UserCheck } from 'lucide-react';
+import { ArrowLeft, Bot, GitBranch, ShieldAlert, UserCheck, Microscope } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { SeverityBadge, StatusBadge } from '../../components/common/StatusBadge';
-import { incidentsList, securityEvents } from '../../data/mockData';
-import { formatDateTime } from '../../utils/formatters';
+import { useSocData } from '../../context/SocDataContext';
+import { useAuth } from '../../context/AuthContext';
+import { formatDateTime, ROLES } from '../../utils/formatters';
 
 export default function IncidentDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { incidents, events, updateIncidentStatus } = useSocData();
 
-  const incident = incidentsList.find((inc) => inc.id === id) || incidentsList[0];
-  const [status, setStatus] = useState(incident.status);
+  const incident = incidents.find((inc) => inc.id === id) || incidents[0];
+  const isResponder = user?.role === ROLES.RESPONDER;
 
   return (
     <div>
@@ -28,24 +30,34 @@ export default function IncidentDetailPage() {
         title={`${incident.id}: ${incident.title}`}
         subtitle={`Affected Host: ${incident.affectedHost} • Case Ref: ${incident.caseId}`}
         actions={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => navigate('/app/attack-reconstruction')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#111522] px-3.5 py-2 text-xs font-medium text-white hover:border-[#3988FF]/50"
-            >
-              <GitBranch className="h-3.5 w-3.5 text-[#3988FF]" />
-              Attack Timeline
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/app/ai-agents')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#5538DB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#6649EC]"
-            >
-              <Bot className="h-3.5 w-3.5" />
-              Open in AI Workspace
-            </button>
-          </div>
+          !isResponder && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate(`/app/attack-reconstruction?incidentId=${incident.id}`)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#111522] px-3.5 py-2 text-xs font-medium text-white hover:border-[#3988FF]/50"
+              >
+                <GitBranch className="h-3.5 w-3.5 text-[#3988FF]" />
+                Attack Timeline
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/app/forensics?caseId=${incident.caseId}`)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#111522] px-3.5 py-2 text-xs font-medium text-white hover:border-[#21C995]/50"
+              >
+                <Microscope className="h-3.5 w-3.5 text-[#21C995]" />
+                Digital Forensics
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/app/ai-agents?caseId=${incident.caseId}`)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#5538DB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#6649EC]"
+              >
+                <Bot className="h-3.5 w-3.5" />
+                AI Agent Workspace
+              </button>
+            </div>
+          )
         }
       />
 
@@ -54,7 +66,7 @@ export default function IncidentDetailPage() {
           <div className="rounded-xl border border-white/8 bg-[#191F30] p-5">
             <div className="flex flex-wrap items-center gap-3 border-b border-white/8 pb-4">
               <SeverityBadge severity={incident.severity} />
-              <StatusBadge status={status} />
+              <StatusBadge status={incident.status} />
               <span className="font-mono text-xs text-[#9298AC]">
                 Detected: {formatDateTime(incident.detectedAt)}
               </span>
@@ -78,7 +90,7 @@ export default function IncidentDetailPage() {
           <div className="rounded-xl border border-white/8 bg-[#191F30] p-5">
             <h2 className="mb-3 text-sm font-semibold text-white">Correlated Security Events</h2>
             <div className="space-y-2.5">
-              {securityEvents.slice(0, 4).map((ev) => (
+              {events.slice(0, 4).map((ev) => (
                 <div
                   key={ev.id}
                   className="flex flex-col justify-between gap-2 rounded-lg border border-white/6 bg-[#111522] p-3 sm:flex-row sm:items-center"
@@ -113,7 +125,9 @@ export default function IncidentDetailPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-[#9298AC]">ML Confidence</span>
-                <span className="font-mono font-semibold text-[#21C995]">{incident.confidence}%</span>
+                <span className="font-mono font-semibold text-[#21C995]">
+                  {incident.confidence}%
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#9298AC]">Linked Case</span>
@@ -126,8 +140,8 @@ export default function IncidentDetailPage() {
                 Update Demo Status
               </label>
               <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
+                value={incident.status}
+                onChange={(e) => updateIncidentStatus(incident.id, e.target.value)}
                 className="w-full rounded-lg border border-white/10 bg-[#111522] px-3 py-2 text-xs text-white focus:border-[#3988FF] focus:outline-none"
               >
                 {['Open', 'Investigating', 'Pending Approval', 'Contained', 'Closed'].map((s) => (
